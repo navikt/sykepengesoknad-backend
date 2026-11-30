@@ -1,7 +1,7 @@
 package no.nav.helse.flex.service
 
-import io.kotest.matchers.shouldBe
 import io.kotest.matchers.doubles.shouldBeGreaterThanOrEqual
+import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.micrometer.core.instrument.MeterRegistry
 import no.nav.helse.flex.FellesTestOppsett

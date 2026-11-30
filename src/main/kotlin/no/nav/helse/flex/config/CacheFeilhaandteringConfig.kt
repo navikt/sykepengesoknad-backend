@@ -12,24 +12,44 @@ class CacheFeilhaandteringConfig : CachingConfigurer {
 
     override fun errorHandler(): CacheErrorHandler =
         object : CacheErrorHandler {
-            override fun handleCacheGetError(exception: RuntimeException, cache: Cache, key: Any) {
+            override fun handleCacheGetError(
+                exception: RuntimeException,
+                cache: Cache,
+                key: Any,
+            ) {
                 loggFeil("lese fra", cache, exception)
             }
 
-            override fun handleCachePutError(exception: RuntimeException, cache: Cache, key: Any, value: Any?) {
+            override fun handleCachePutError(
+                exception: RuntimeException,
+                cache: Cache,
+                key: Any,
+                value: Any?,
+            ) {
                 loggFeil("skrive til", cache, exception)
             }
 
-            override fun handleCacheEvictError(exception: RuntimeException, cache: Cache, key: Any) {
+            override fun handleCacheEvictError(
+                exception: RuntimeException,
+                cache: Cache,
+                key: Any,
+            ) {
                 loggFeil("slette fra", cache, exception)
             }
 
-            override fun handleCacheClearError(exception: RuntimeException, cache: Cache) {
+            override fun handleCacheClearError(
+                exception: RuntimeException,
+                cache: Cache,
+            ) {
                 loggFeil("tømme", cache, exception)
             }
         }
 
-    private fun loggFeil(operasjon: String, cache: Cache, exception: RuntimeException) {
+    private fun loggFeil(
+        operasjon: String,
+        cache: Cache,
+        exception: RuntimeException,
+    ) {
         logger.warn(
             "Kunne ikke {} cache '{}': {} (rotarsak: {})",
             operasjon,

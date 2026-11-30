@@ -8,9 +8,9 @@ import no.nav.helse.flex.service.FolkeregisterIdenter
 import no.nav.helse.flex.service.IdentService
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.times
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
-import org.mockito.Mockito.times
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.cache.Cache
@@ -64,11 +64,14 @@ class CacheFeilhaandteringConfigTest {
             }
     }
 
-    private class CacheMedFeil(name: String) : ConcurrentMapCache(name) {
+    private class CacheMedFeil(
+        name: String,
+    ) : ConcurrentMapCache(name) {
         override fun lookup(key: Any): Any = throw IllegalStateException("Valkey er utilgjengelig")
 
-        override fun put(key: Any, value: Any?) {
-            throw IllegalStateException("Valkey er utilgjengelig")
-        }
+        override fun put(
+            key: Any,
+            value: Any?,
+        ): Unit = throw IllegalStateException("Valkey er utilgjengelig")
     }
 }
