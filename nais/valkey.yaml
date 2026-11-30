@@ -1,0 +1,10 @@
+version: v1
+type: Valkey
+name: sykepengesoknad-backend-valkey
+spec:
+  tier: SingleNode
+  memory: 1GB
+  version: "9.1"
+  maxMemoryPolicy: allkeys-lru
+  persistence:
+    disabled: true
