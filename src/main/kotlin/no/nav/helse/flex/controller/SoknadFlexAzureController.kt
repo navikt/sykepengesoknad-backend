@@ -11,6 +11,9 @@ import no.nav.helse.flex.client.pdl.PdlClient
 import no.nav.helse.flex.client.pdl.PdlIdent
 import no.nav.helse.flex.client.sigrun.HentPensjonsgivendeInntektResponse
 import no.nav.helse.flex.client.sigrun.PensjongivendeInntektClient
+import no.nav.helse.flex.client.yrkesskade.HarYsSakerRequest
+import no.nav.helse.flex.client.yrkesskade.SakerResponse
+import no.nav.helse.flex.client.yrkesskade.YrkesskadeClient
 import no.nav.helse.flex.clientidvalidation.ClientIdValidation
 import no.nav.helse.flex.clientidvalidation.ClientIdValidation.NamespaceAndApp
 import no.nav.helse.flex.config.OIDCIssuer.AZUREATOR
@@ -70,6 +73,7 @@ class SoknadFlexAzureController(
     private val auditLogger: AuditLogger,
     private val arbeidssokerregisterClient: ArbeidssokerregisterClient,
     private val sykepengesoknadDAO: SykepengesoknadDAO,
+    private val yrkesskadeClient: YrkesskadeClient,
 ) {
     val log = logger()
 
@@ -236,6 +240,37 @@ class SoknadFlexAzureController(
                     ),
                 )
             }
+    }
+
+    data class HentYrkesskadeRequest(
+        val fnr: String,
+    )
+
+    @PostMapping("/api/v1/flex/yrkesskade", consumes = [APPLICATION_JSON_VALUE], produces = [APPLICATION_JSON_VALUE])
+    fun hentYrkesskade(
+        request: HttpServletRequest,
+        @RequestBody requestBody: HentYrkesskadeRequest,
+    ): SakerResponse {
+        clientIdValidation.validateClientId(NamespaceAndApp(namespace = "flex", app = "flex-internal-frontend"))
+        val navIdent = clientIdValidation.hentNavIdent()
+
+        val identer = identService.hentFolkeregisterIdenterMedHistorikkForFnr(requestBody.fnr)
+
+        return yrkesskadeClient.hentSaker(HarYsSakerRequest(identer.alle())).also {
+            auditLogger.lagAuditLog(
+                AuditEntry(
+                    appNavn = "flex-internal",
+                    utførtAv = navIdent,
+                    oppslagPå = requestBody.fnr,
+                    eventType = EventType.READ,
+                    forespørselTillatt = true,
+                    oppslagUtførtTid = LocalDateTime.now().tilOsloInstant(),
+                    beskrivelse = "Henter yrkesskadesaker",
+                    requestUrl = URI.create(request.requestURL.toString()),
+                    requestMethod = "POST",
+                ),
+            )
+        }
     }
 
     data class FnrRequest(
