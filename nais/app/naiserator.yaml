@@ -43,7 +43,7 @@ spec:
   tokenx:
     enabled: true
   valkey:
-    - instance: sykepengesoknad-identer-v2
+    - instance: sykepengesoknad-backend-valkey
       access: readwrite
   observability:
     autoInstrumentation:

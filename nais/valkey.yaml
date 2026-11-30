@@ -1,6 +1,6 @@
 version: v1
 type: Valkey
-name: sykepengesoknad-identer-v2
+name: sykepengesoknad-backend-valkey
 spec:
   tier: SingleNode
   memory: 1GB
