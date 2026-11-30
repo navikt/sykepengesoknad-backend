@@ -24,6 +24,7 @@ import no.nav.security.mock.oauth2.MockOAuth2Server
 import no.nav.security.token.support.spring.test.EnableMockOAuth2Server
 import org.apache.kafka.clients.consumer.Consumer
 import org.apache.kafka.clients.producer.KafkaProducer
+import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.TestInstance
@@ -34,12 +35,14 @@ import org.springframework.boot.micrometer.tracing.test.autoconfigure.AutoConfig
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.boot.webmvc.test.autoconfigure.MockMvcPrint
+import org.springframework.kafka.config.KafkaListenerEndpointRegistry
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean
 import org.springframework.test.web.client.MockRestServiceServer
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.web.client.RestTemplate
 import java.time.Instant
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -165,13 +168,28 @@ abstract class FellesTestOppsett : TestOppsettInterfaces {
         fakeUnleash.resetAll()
     }
 
+    @Autowired
+    lateinit var kafkaListenerEndpointRegistry: KafkaListenerEndpointRegistry
+
     @BeforeAll
     fun abonnerPåKafkaTopicene() {
+        ventPaaPartisjonering()
         sykepengesoknadKafkaConsumer.subscribeHvisIkkeSubscribed(SYKEPENGESOKNAD_TOPIC)
         juridiskVurderingKafkaConsumer.subscribeHvisIkkeSubscribed(JURIDISK_VURDERING_TOPIC)
         auditlogKafkaConsumer.subscribeHvisIkkeSubscribed(AUDIT_TOPIC)
         arbeidssokerregisterStartStoppConsumer.subscribeHvisIkkeSubscribed(ARBEIDSSOKERREGISTER_START_STOPP_TOPIC)
     }
+
+    // Alle test-listeners deler samme group.id, men har hver sin subscription. Hver lytter som joiner trigger derfor en
+    // rebalansering av hele gruppa, og en listener kan bli stående uten partisjoner fram til neste runde. I testene
+    // produseres meldinger rett etter oppstart. Er ikke partisjonering ferdig blir meldinga lest for sent. Venter
+    // derfor til alle lytterne er tildelt partisjoner før første test kjøres.
+    private fun ventPaaPartisjonering() =
+        await().atMost(30, TimeUnit.SECONDS).until {
+            kafkaListenerEndpointRegistry.listenerContainers.all {
+                !it.assignedPartitions.isNullOrEmpty()
+            }
+        }
 
     @AfterAll
     fun `Vi leser alle topics og feiler hvis noe finnes og slik at subklassetestene leser alt`() {
