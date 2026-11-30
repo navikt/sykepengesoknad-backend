@@ -7,6 +7,8 @@ import no.nav.helse.flex.client.aareg.Arbeidsforhold
 import no.nav.helse.flex.client.arbeidssokerregister.ArbeidssokerperiodeResponse
 import no.nav.helse.flex.client.pdl.PdlIdent
 import no.nav.helse.flex.client.sigrun.HentPensjonsgivendeInntektResponse
+import no.nav.helse.flex.client.yrkesskade.SakDto
+import no.nav.helse.flex.client.yrkesskade.SakerResponse
 import no.nav.helse.flex.domain.Arbeidssituasjon
 import no.nav.helse.flex.domain.AuditEntry
 import no.nav.helse.flex.domain.EventType
@@ -14,6 +16,7 @@ import no.nav.helse.flex.domain.Soknadstatus
 import no.nav.helse.flex.domain.Soknadstype
 import no.nav.helse.flex.domain.Sykepengesoknad
 import no.nav.helse.flex.frisktilarbeid.*
+import no.nav.helse.flex.mockdispatcher.YrkesskadeMockDispatcher
 import no.nav.helse.flex.repository.SoknadLagrerImpl
 import no.nav.helse.flex.repository.SykepengesoknadDAO
 import no.nav.helse.flex.testutil.lagSoknad
@@ -209,6 +212,53 @@ class FlexAPITest : FellesTestOppsett() {
             eventType = EventType.READ,
             beskrivelse = "Henter aareg data",
             requestUrl = URI.create("/api/v1/flex/aareg"),
+            requestMethod = "POST",
+        )
+    }
+
+    @Test
+    fun `Kan hente yrkesskadesaker`() {
+        val testIdent = "22222220001"
+        YrkesskadeMockDispatcher.queuedSakerRespons.add(
+            SakerResponse(
+                listOf(
+                    SakDto(
+                        kommunenr = "0301",
+                        saksblokk = "A",
+                        saksnr = 1,
+                        sakstype = "Y",
+                        mottattdato = LocalDate.of(2024, 1, 1),
+                        resultat = "GODKJENT",
+                        resultattekst = "Innvilget",
+                        vedtaksdato = LocalDate.of(2024, 2, 1),
+                        skadeart = "Skade",
+                        diagnose = "Diagnose",
+                        skadedato = LocalDate.of(2023, 12, 1),
+                        kildetabell = "Infotrygd",
+                        saksreferanse = "ref",
+                    ),
+                ),
+            ),
+        )
+
+        val result =
+            performOkRequest(
+                MockMvcRequestBuilders
+                    .post("/api/v1/flex/yrkesskade")
+                    .header("Authorization", "Bearer ${skapAzureJwt("flex-internal-frontend-client-id", fnrFlexer)}")
+                    .content(SoknadFlexAzureController.HentYrkesskadeRequest(testIdent).serialisertTilString())
+                    .contentType(MediaType.APPLICATION_JSON),
+            )
+
+        val fraRest: SakerResponse = objectMapper.readValue(result.response.contentAsString)
+        fraRest.saker.shouldHaveSize(1)
+        fraRest.saker.first().saksreferanse shouldBe "ref"
+
+        verifiserAuditLog(
+            fnr = testIdent,
+            eventType = EventType.READ,
+            beskrivelse = "Henter yrkesskadesaker",
+            requestUrl = URI.create("/api/v1/flex/yrkesskade"),
             requestMethod = "POST",
         )
     }
