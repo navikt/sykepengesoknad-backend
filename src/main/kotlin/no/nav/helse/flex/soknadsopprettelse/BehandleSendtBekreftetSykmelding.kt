@@ -93,6 +93,7 @@ class BehandleSendtBekreftetSykmelding(
             Arbeidssituasjon.FISKER,
             Arbeidssituasjon.JORDBRUKER,
             Arbeidssituasjon.BARNEPASSER,
+            Arbeidssituasjon.VERNEPLIKTIG,
             Arbeidssituasjon.ANNET,
             -> {
                 opprettSoknad(sykmeldingStatusKafkaMessageDTO, arbeidssituasjon)

@@ -126,7 +126,10 @@ class SporsmalGeneratorUtlandTest : FakesTestOppsett() {
                             Arbeidssituasjon.ARBEIDSTAKER -> Soknadstype.ARBEIDSTAKERE
                             Arbeidssituasjon.ARBEIDSLEDIG -> Soknadstype.ARBEIDSLEDIG
                             Arbeidssituasjon.FISKER -> Soknadstype.FISKERE
-                            Arbeidssituasjon.ANNET -> Soknadstype.ANNET_ARBEIDSFORHOLD
+
+                            Arbeidssituasjon.VERNEPLIKTIG,
+                            Arbeidssituasjon.ANNET,
+                            -> Soknadstype.ANNET_ARBEIDSFORHOLD
 
                             Arbeidssituasjon.NAERINGSDRIVENDE,
                             Arbeidssituasjon.FRILANSER,

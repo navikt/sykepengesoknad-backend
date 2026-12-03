@@ -39,6 +39,9 @@ fun Sporsmal.fellesPlasseringSporsmal(): Int =
         FERIE_V2 -> -7
         PERMISJON_V2 -> -6
 
+        VERNEPLIKTIG_TJENESTE_GRUPPE -> 70
+        VERNEPLIKTIG_DIMITTERT_DATO -> 71
+
         ARBEID_UTENFOR_NORGE -> 80
         NYTT_ARBEIDSFORHOLD_UNDERVEIS -> 82
         KJENTE_INNTEKTSKILDER -> 103

@@ -63,6 +63,7 @@ fun opprettNySoknadAnnet(): Sykepengesoknad {
                 harTidligereUtenlandskSpm = false,
                 erForsteSoknadISykeforlop = false,
                 ghostInntekter = emptyList(),
+                arbeidssituasjon = Arbeidssituasjon.ANNET,
             ),
     )
 }

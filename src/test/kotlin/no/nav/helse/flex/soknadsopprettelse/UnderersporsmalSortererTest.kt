@@ -45,6 +45,23 @@ class UnderersporsmalSortererTest {
     }
 
     @Test
+    fun `Test sortering av spørsmål om vernepliktig tjeneste`() {
+        val soknad = vernepliktigTjeneste().tilSoknad()
+
+        val soknadShufflet = soknad.shuffleSporsmalRekursivt()
+        val soknadSortert = soknadShufflet.sorterUndersporsmal()
+
+        soknadSortert
+            .getSporsmalMedTag(VERNEPLIKTIG_TJENESTE_GRUPPE)
+            .undersporsmal
+            .map { it.tag } shouldBe
+            listOf(
+                VERNEPLIKTIG_TJENESTE_START_DATO,
+                VERNEPLIKTIG_TJENESTE_VARIGHET,
+            )
+    }
+
+    @Test
     fun `Test sortering av spørsmål om reise med bil`() {
         val sporsmalet = reiseMedBilSpørsmål("1 til 2. juli", LocalDate.now(), LocalDate.now())
         val soknad = sporsmalet.tilSoknad()
