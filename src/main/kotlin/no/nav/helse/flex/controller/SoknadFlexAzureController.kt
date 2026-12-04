@@ -344,6 +344,38 @@ class SoknadFlexAzureController(
             }
     }
 
+    data class FriskmeldtVedtakResponse(
+        val fnr: String,
+    )
+
+    @GetMapping("/api/v1/flex/fta-vedtak/{id}", produces = [APPLICATION_JSON_VALUE])
+    fun hentFriskmeldtVedtakMedId(
+        request: HttpServletRequest,
+        @PathVariable id: String,
+    ): ResponseEntity<FriskmeldtVedtakResponse> {
+        clientIdValidation.validateClientId(NamespaceAndApp(namespace = "flex", app = "flex-internal-frontend"))
+        val navIdent = clientIdValidation.hentNavIdent()
+        val vedtak =
+            friskTilArbeidRepository.findById(id).orElse(null)
+                ?: friskTilArbeidRepository.findByVedtakUuid(id)
+                ?: return ResponseEntity.notFound().build()
+
+        auditLogger.lagAuditLog(
+            AuditEntry(
+                appNavn = "flex-internal",
+                utførtAv = navIdent,
+                oppslagPå = vedtak.fnr,
+                eventType = EventType.READ,
+                forespørselTillatt = true,
+                oppslagUtførtTid = LocalDateTime.now().tilOsloInstant(),
+                beskrivelse = "Henter friskmeldt til arbeidsformidling vedtak",
+                requestUrl = URI.create(request.requestURL.toString()),
+                requestMethod = "GET",
+            ),
+        )
+        return ResponseEntity.ok(FriskmeldtVedtakResponse(fnr = vedtak.fnr))
+    }
+
     data class OpprettRequest(
         val fnr: String,
         val fom: LocalDate,

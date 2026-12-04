@@ -33,4 +33,7 @@ class FriskTilArbeidRepositoryFake :
     }
 
     override fun findByFnrIn(fnrs: List<String>): List<FriskTilArbeidVedtakDbRecord> = findAll().filter { it.fnr in fnrs }
+
+    override fun findByVedtakUuid(vedtakUuid: String): FriskTilArbeidVedtakDbRecord? =
+        findAll().singleOrNull { it.vedtakUuid == vedtakUuid }
 }
