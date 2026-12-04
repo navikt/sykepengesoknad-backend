@@ -16,7 +16,7 @@ fun Sykepengesoknad.friskmeldtMuteringer(): Sykepengesoknad {
         return this
     }
     if (soknadstype == GRADERT_REISETILSKUDD) {
-        if (arbeidssituasjon !in listOf(ANNET, Arbeidssituasjon.ARBEIDSLEDIG)) {
+        if (arbeidssituasjon !in listOf(ANNET, Arbeidssituasjon.ARBEIDSLEDIG, VERNEPLIKTIG)) {
             return this
         }
     }
@@ -50,7 +50,7 @@ fun Sykepengesoknad.friskmeldtMuteringer(): Sykepengesoknad {
         .leggTilSporsmaal(oppholdUtenforEOSSporsmal(fom!!, oppdatertTom!!))
         .muterAndreInntekter(oppdatertTom)
         .let {
-            if (arbeidssituasjon == ANNET) {
+            if (arbeidssituasjon in setOf(ANNET, VERNEPLIKTIG)) {
                 it.leggTilSporsmaal(permisjonSporsmal(this.fom, oppdatertTom))
             } else {
                 it

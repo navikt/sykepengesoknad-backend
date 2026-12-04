@@ -283,7 +283,9 @@ class SporsmalGenerator(
                 )
             }
 
-            ANNET -> {
+            VERNEPLIKTIG,
+            ANNET,
+            -> {
                 val inntektsgrunnlag = hentArbeidsforhold(soknad, eksisterendeSoknader)
                 SporsmalOgAndreKjenteArbeidsforhold(
                     sporsmal =
@@ -296,6 +298,7 @@ class SporsmalGenerator(
                             harTidligereUtenlandskSpm = harBlittStiltUtlandsSporsmal(eksisterendeSoknader, soknad),
                             erForsteSoknadISykeforlop = erForsteSoknadISykeforlop,
                             ghostInntekter = inntektsgrunnlag.ghostInntekter,
+                            arbeidssituasjon = soknad.arbeidssituasjon,
                         ),
                     andreKjenteArbeidsforhold = inntektsgrunnlag.andreKjenteArbeidsforhold,
                     arbeidsforholdFraAAreg = inntektsgrunnlag.arbeidsforholdFraAAreg,

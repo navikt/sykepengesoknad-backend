@@ -10,6 +10,7 @@ enum class RSArbeidssituasjon(
     FRILANSER("frilanser"),
     ARBEIDSTAKER("arbeidstaker"),
     ARBEIDSLEDIG("arbeidsledig"),
+    VERNEPLIKTIG("vernepliktig"),
     ANNET("annet"),
     ;
 

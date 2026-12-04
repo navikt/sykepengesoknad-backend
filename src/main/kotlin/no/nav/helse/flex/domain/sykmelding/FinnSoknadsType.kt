@@ -35,7 +35,9 @@ fun bestemSoknadsType(
 
         Arbeidssituasjon.ARBEIDSLEDIG -> Soknadstype.ARBEIDSLEDIG
 
-        Arbeidssituasjon.ANNET -> Soknadstype.ANNET_ARBEIDSFORHOLD
+        Arbeidssituasjon.VERNEPLIKTIG,
+        Arbeidssituasjon.ANNET,
+        -> Soknadstype.ANNET_ARBEIDSFORHOLD
     }
 }
 
@@ -67,7 +69,9 @@ fun bestemSoknadsTypeNy(
 
         Arbeidssituasjon.ARBEIDSLEDIG -> Soknadstype.ARBEIDSLEDIG
 
-        Arbeidssituasjon.ANNET -> Soknadstype.ANNET_ARBEIDSFORHOLD
+        Arbeidssituasjon.VERNEPLIKTIG,
+        Arbeidssituasjon.ANNET,
+        -> Soknadstype.ANNET_ARBEIDSFORHOLD
 
         Arbeidssituasjon.FISKER -> {
             requireNotNull(fiskerLottOgHyre) { "Mangler fiskerLottOgHyre for arbeidssituasjon FISKER" }

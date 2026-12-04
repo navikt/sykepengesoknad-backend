@@ -63,5 +63,6 @@ enum class Arbeidssituasjon {
     FISKER,
     JORDBRUKER,
     ARBEIDSLEDIG,
+    VERNEPLIKTIG,
     ANNET,
 }

@@ -41,6 +41,7 @@ private fun Sporsmal.sorterUndersporsmal(): Sporsmal {
                     NARINGSDRIVENDE_VARIG_ENDRING_TYPE -> it.sorteringNaringsdrivendeVarigEndingType()
                     FTA_JOBBSITUASJONEN_DIN_JA -> it.sorteringFtaJobbsituasjonenDinJa()
                     FLERE_INNTEKTSKILDER_GRUPPE -> it.sorteringFlereInntektskilderGruppe()
+                    VERNEPLIKTIG_TJENESTE_GRUPPE -> it.sorteringVernepliktigTjenesteGruppe()
                     else -> it.tag
                 }
             }
@@ -232,6 +233,13 @@ private fun Sporsmal.sorteringBosted(): String =
         UTENLANDSK_SYKMELDING_TELEFONNUMMER -> "6"
         UTENLANDSK_SYKMELDING_GYLDIGHET_ADRESSE -> "7"
         else -> throw RuntimeException("Ukjent underspørsmål for reise med bil: $tag")
+    }
+
+private fun Sporsmal.sorteringVernepliktigTjenesteGruppe(): String =
+    when (tag) {
+        VERNEPLIKTIG_TJENESTE_START_DATO -> "0"
+        VERNEPLIKTIG_TJENESTE_VARIGHET -> "1"
+        else -> throw RuntimeException("Ukjent underspørsmål for vernepliktig tjeneste gruppe: $tag")
     }
 
 private fun Sporsmal.sorteringYrkesskader(): String = undertekst ?: "Z"

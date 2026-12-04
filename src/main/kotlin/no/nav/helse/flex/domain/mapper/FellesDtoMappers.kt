@@ -24,6 +24,7 @@ fun Arbeidssituasjon.tilArbeidssituasjonDTO(): ArbeidssituasjonDTO =
         Arbeidssituasjon.JORDBRUKER -> ArbeidssituasjonDTO.JORDBRUKER
         Arbeidssituasjon.BARNEPASSER -> ArbeidssituasjonDTO.BARNEPASSER
         Arbeidssituasjon.ARBEIDSLEDIG -> ArbeidssituasjonDTO.ARBEIDSLEDIG
+        Arbeidssituasjon.VERNEPLIKTIG -> ArbeidssituasjonDTO.VERNEPLIKTIG
         Arbeidssituasjon.ANNET -> ArbeidssituasjonDTO.ANNET
     }
 

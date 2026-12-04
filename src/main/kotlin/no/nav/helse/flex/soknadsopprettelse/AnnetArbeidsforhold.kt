@@ -1,5 +1,7 @@
 package no.nav.helse.flex.soknadsopprettelse
 
+import no.nav.helse.flex.domain.Arbeidssituasjon
+import no.nav.helse.flex.domain.Arbeidssituasjon.VERNEPLIKTIG
 import no.nav.helse.flex.domain.Soknadstype
 import no.nav.helse.flex.domain.Sporsmal
 import no.nav.helse.flex.soknadsopprettelse.sporsmal.*
@@ -16,6 +18,7 @@ fun settOppSoknadAnnetArbeidsforhold(
     harTidligereUtenlandskSpm: Boolean,
     erForsteSoknadISykeforlop: Boolean,
     ghostInntekter: List<KjentInntektskilde>,
+    arbeidssituasjon: Arbeidssituasjon,
 ): List<Sporsmal> {
     val erGradertReisetilskudd = soknadstype == Soknadstype.GRADERT_REISETILSKUDD
 
@@ -50,6 +53,10 @@ fun settOppSoknadAnnetArbeidsforhold(
             }
             if (erGradertReisetilskudd) {
                 add(brukteReisetilskuddetSpørsmål())
+            }
+            if (arbeidssituasjon == VERNEPLIKTIG) {
+                add(vernepliktigTjeneste())
+                add(vernepliktigDimittertDato())
             }
         }.toList()
 }
