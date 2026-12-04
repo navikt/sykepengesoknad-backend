@@ -23,6 +23,9 @@ import no.nav.helse.flex.testutil.lagSoknad
 import no.nav.helse.flex.util.objectMapper
 import no.nav.helse.flex.util.serialisertTilString
 import org.junit.jupiter.api.*
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.EnumSource
+import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MvcResult
@@ -335,6 +338,67 @@ class FlexAPITest : FellesTestOppsett() {
             requestUrl = URI.create("/api/v1/flex/fta-vedtak-for-person"),
             requestMethod = "POST",
         )
+    }
+
+    @ParameterizedTest
+    @EnumSource(BehandletStatus::class)
+    fun `Kan finne fnr via intern id og vedtakUuid uavhengig av status uten å endre vedtak`(status: BehandletStatus) {
+        val fnr = genererTestFnr()
+        val lagret =
+            friskTilArbeidRepository.save(
+                lagFriskTilArbeidVedtakDbRecord(lagFriskTilArbeidVedtakStatus(fnr, Status.FATTET))
+                    .copy(behandletStatus = status),
+            )
+        val forOppslag = friskTilArbeidRepository.findById(lagret.id!!).get()
+
+        listOf(lagret.id, lagret.vedtakUuid).forEach { id ->
+            val result =
+                performOkRequest(
+                    MockMvcRequestBuilders
+                        .get("/api/v1/flex/fta-vedtak/$id")
+                        .header("Authorization", "Bearer ${skapAzureJwt("flex-internal-frontend-client-id", fnrFlexer)}"),
+                )
+
+            objectMapper.readValue<Map<String, String>>(result.response.contentAsString) shouldBe mapOf("fnr" to fnr)
+            result.response.contentType shouldBe MediaType.APPLICATION_JSON_VALUE
+            friskTilArbeidRepository.findById(lagret.id).get() shouldBe forOppslag
+
+            verifiserAuditLog(
+                fnr = fnr,
+                eventType = EventType.READ,
+                beskrivelse = "Henter friskmeldt til arbeidsformidling vedtak",
+                requestUrl = URI.create("/api/v1/flex/fta-vedtak/$id"),
+                requestMethod = "GET",
+            )
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["00000000-0000-0000-0000-000000000000", "ukjent-id"])
+    fun `Ukjent vedtaksid gir 404`(id: String) {
+        mockMvc
+            .perform(
+                MockMvcRequestBuilders
+                    .get("/api/v1/flex/fta-vedtak/$id")
+                    .header("Authorization", "Bearer ${skapAzureJwt("flex-internal-frontend-client-id", fnrFlexer)}"),
+            ).andExpect(MockMvcResultMatchers.status().isNotFound)
+    }
+
+    @Test
+    fun `Bare flex-internal-frontend kan slå opp vedtaksid`() {
+        val id = lagreFriskTilArbeidVedtakStatus(lagFriskTilArbeidVedtakStatus(genererTestFnr(), Status.FATTET))
+
+        listOf(
+            skapAzureJwt("en-annen-client-id") to 403,
+            jwt(genererTestFnr()) to 401,
+            null to 401,
+        ).forEach { (token, forventetStatus) ->
+            val request = MockMvcRequestBuilders.get("/api/v1/flex/fta-vedtak/$id")
+            if (token != null) {
+                request.header("Authorization", "Bearer $token")
+            }
+            mockMvc.perform(request).andExpect(MockMvcResultMatchers.status().`is`(forventetStatus))
+        }
     }
 
     @Test
