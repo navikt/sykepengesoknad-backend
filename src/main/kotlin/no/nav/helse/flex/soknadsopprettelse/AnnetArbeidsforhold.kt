@@ -54,9 +54,9 @@ fun settOppSoknadAnnetArbeidsforhold(
             if (erGradertReisetilskudd) {
                 add(brukteReisetilskuddetSpørsmål())
             }
-            if (arbeidssituasjon == VERNEPLIKTIG) {
-                add(vernepliktigTjeneste())
-                add(vernepliktigDimittertDato())
+            if (arbeidssituasjon == VERNEPLIKTIG && erForsteSoknadISykeforlop) {
+                add(vernepliktigTjeneste(fom))
+                add(vernepliktigDimittertDato(fom))
             }
         }.toList()
 }
