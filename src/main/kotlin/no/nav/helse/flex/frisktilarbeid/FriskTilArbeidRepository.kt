@@ -30,6 +30,8 @@ interface FriskTilArbeidRepository : CrudRepository<FriskTilArbeidVedtakDbRecord
     fun deleteByFnr(fnr: String): Long
 
     fun findByFnrIn(fnrs: List<String>): List<FriskTilArbeidVedtakDbRecord>
+
+    fun findByVedtakUuid(vedtakUuid: String): FriskTilArbeidVedtakDbRecord?
 }
 
 @Table("frisk_til_arbeid_vedtak")
