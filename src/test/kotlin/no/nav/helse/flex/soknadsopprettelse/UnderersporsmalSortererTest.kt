@@ -46,7 +46,8 @@ class UnderersporsmalSortererTest {
 
     @Test
     fun `Test sortering av spørsmål om vernepliktig tjeneste`() {
-        val soknad = vernepliktigTjeneste().tilSoknad()
+        val fom = LocalDate.of(2018, 1, 1)
+        val soknad = vernepliktigTjeneste(fom).tilSoknad()
 
         val soknadShufflet = soknad.shuffleSporsmalRekursivt()
         val soknadSortert = soknadShufflet.sorterUndersporsmal()
