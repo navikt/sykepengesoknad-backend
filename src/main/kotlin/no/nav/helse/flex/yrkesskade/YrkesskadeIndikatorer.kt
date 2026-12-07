@@ -12,7 +12,7 @@ import java.time.LocalDate
 class YrkesskadeIndikatorer(
     private val yrkesskadeClient: YrkesskadeClient,
 ) {
-    val godkjenteSaker = setOf("DELVIS_GODKJENT", "GODKJENT")
+    val godkjenteSaker = setOf("Godkjent", "Delvis godkjent")
 
     fun hentYrkesskadeSporsmalGrunnlag(
         identer: FolkeregisterIdenter,
@@ -30,7 +30,7 @@ class YrkesskadeIndikatorer(
         return YrkesskadeSporsmalGrunnlag(
             godkjenteSaker =
                 ysSakerResponse.saker
-                    .filter { godkjenteSaker.contains(it.resultat) }
+                    .filter { it.resultattekst in godkjenteSaker }
                     .filter { it.vedtaksdato != null }
                     .map {
                         YrkesskadeSak(
