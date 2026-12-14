@@ -534,8 +534,8 @@ class SoknadFlexAzureController(
                 .findById(requestBody.id)
                 .orElseThrow { IllegalArgumentException("Fant ikke vedtak") }
 
-        if (vedtak.behandletStatus != BehandletStatus.BEHANDLET) {
-            throw IllegalArgumentException("Kan ikke endre dato på vedtak som ikke er behandlet")
+        if (vedtak.behandletStatus !in listOf(BehandletStatus.BEHANDLET, BehandletStatus.OVERLAPP)) {
+            throw IllegalArgumentException("Kan bare endre dato på vedtak med status BEHANDLET eller OVERLAPP")
         }
 
         log.info("Endrer fom fra ${vedtak.tom} til ${requestBody.dato} for FriskTilArbeid vedtak: ${vedtak.id}.")
@@ -557,8 +557,8 @@ class SoknadFlexAzureController(
                 .findById(requestBody.id)
                 .orElseThrow { IllegalArgumentException("Fant ikke vedtak") }
 
-        if (vedtak.behandletStatus != BehandletStatus.BEHANDLET) {
-            throw IllegalArgumentException("Kan ikke endre dato på vedtak som ikke er behandlet")
+        if (vedtak.behandletStatus !in listOf(BehandletStatus.BEHANDLET, BehandletStatus.OVERLAPP)) {
+            throw IllegalArgumentException("Kan bare endre dato på vedtak med status BEHANDLET eller OVERLAPP")
         }
 
         log.info("Endrer tom fra ${vedtak.tom} til ${requestBody.dato} for FriskTilArbeid vedtak: ${vedtak.id}.")

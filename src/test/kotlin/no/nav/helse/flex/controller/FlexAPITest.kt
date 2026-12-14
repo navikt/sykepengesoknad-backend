@@ -374,6 +374,34 @@ class FlexAPITest : FellesTestOppsett() {
     }
 
     @ParameterizedTest
+    @EnumSource(BehandletStatus::class, names = ["BEHANDLET", "OVERLAPP"])
+    fun `Kan endre begge datoene på vedtak med tillatt status`(status: BehandletStatus) {
+        val vedtak =
+            friskTilArbeidRepository.save(
+                lagFriskTilArbeidVedtakDbRecord(lagFriskTilArbeidVedtakStatus(genererTestFnr(), Status.FATTET))
+                    .copy(behandletStatus = status),
+            )
+        val id = requireNotNull(vedtak.id)
+        val nyFom = vedtak.fom.minusDays(1)
+        val nyTom = vedtak.tom.plusDays(1)
+
+        listOf("endre-fom" to nyFom, "endre-tom" to nyTom).forEach { (endepunkt, dato) ->
+            performOkRequest(
+                MockMvcRequestBuilders
+                    .post("/api/v1/flex/fta-vedtak/$endepunkt")
+                    .header("Authorization", "Bearer ${skapAzureJwt("flex-internal-frontend-client-id", fnrFlexer)}")
+                    .content(SoknadFlexAzureController.EndreDatoRequest(id, dato).serialisertTilString())
+                    .contentType(MediaType.APPLICATION_JSON),
+            )
+        }
+
+        val oppdatert = friskTilArbeidRepository.findById(id).orElseThrow()
+        oppdatert.fom shouldBe nyFom
+        oppdatert.tom shouldBe nyTom
+        oppdatert.behandletStatus shouldBe status
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = ["00000000-0000-0000-0000-000000000000", "ukjent-id"])
     fun `Ukjent vedtaksid gir 404`(id: String) {
         mockMvc
