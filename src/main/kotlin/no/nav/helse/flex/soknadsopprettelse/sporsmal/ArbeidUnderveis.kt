@@ -109,7 +109,7 @@ private fun jobbetDuGradertUndersporsmal(
         ),
         Sporsmal(
             tag = HVOR_MYE_HAR_DU_JOBBET + index,
-            sporsmalstekst = "Hvor mye jobbet du tilsammen ${formatterPeriode(periode.fom, periode.tom)} ?",
+            sporsmalstekst = "Hvor mye jobbet du til sammen ${formatterPeriode(periode.fom, periode.tom)} ?",
             svartype = Svartype.RADIO_GRUPPE_TIMER_PROSENT,
             undertekst = "Velg timer eller prosent",
             undersporsmal =
