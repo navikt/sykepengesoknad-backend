@@ -1,8 +1,10 @@
 package no.nav.helse.flex.outbox
 
+import org.springframework.data.jdbc.repository.query.Modifying
 import org.springframework.data.jdbc.repository.query.Query
 import org.springframework.data.repository.CrudRepository
 import org.springframework.stereotype.Repository
+import java.time.Instant
 
 @Repository
 interface OutboxDbRepository : CrudRepository<OutboxDbRecord, Long> {
@@ -38,4 +40,27 @@ interface OutboxDbRepository : CrudRepository<OutboxDbRecord, Long> {
     """,
     )
     fun finnEldsteLedigeRadOgLas(): OutboxDbRecord?
+
+    /**
+     * Sletter opptil [antall] sendte rader med sendt_timestamp før [grense], og returnerer hvor mange som ble slettet.
+     * Usendte rader har sendt_timestamp = NULL og blir aldri med.
+     */
+    @Modifying
+    @Query(
+        """
+    DELETE FROM outbox
+    WHERE id IN (
+        SELECT id
+        FROM outbox
+        WHERE sendt_timestamp < :grense
+        ORDER BY sendt_timestamp
+        LIMIT :antall
+        FOR UPDATE SKIP LOCKED
+    )
+    """,
+    )
+    fun slettSendteEldreEnn(
+        grense: Instant,
+        antall: Int,
+    ): Int
 }

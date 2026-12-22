@@ -184,3 +184,5 @@ SKRIVEMODUS: READWRITE
 BRREG_API_URL: url
 
 outbox.job.initial-delay-ms: 0
+# Jobben kalles direkte i OutboxOppryddingJobTest, og skal ikke slette testrader på egen hånd.
+outbox.opprydding.initial-delay-ms: 86400000
