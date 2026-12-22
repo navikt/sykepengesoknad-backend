@@ -23,6 +23,7 @@ spec:
   startup:
     path: /internal/health/liveness
     initialDelay: 40
+    failureThreshold: 30 # Midlertidig for V65 (indeks på outbox). Fjernes i neste deploy.
   leaderElection: true
   prometheus:
     enabled: true
