@@ -5,34 +5,46 @@ import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 import java.time.Instant
 import java.time.OffsetDateTime
-import java.util.concurrent.TimeUnit
 
-private const val BATCH_STØRRELSE = 5000
+private const val BATCH_STØRRELSE = 20_000
 
-// Én batch per kjøring, så andre jobber på samme scheduler-tråd slipper til mellom batchene.
-// Kjører på alle poder uten leader election. FOR UPDATE SKIP LOCKED hindrer at podene sletter de samme radene.
+// Kjører på alle poder uten leader election. FOR UPDATE SKIP LOCKED gjør at podene deler radene mellom seg,
+// og feiler én pod, sletter de andre resten. Feiler alle, blir radene slettet ved neste kjøring.
 @Component
 class OutboxOppryddingJob(
     private val outboxDbRepository: OutboxDbRepository,
 ) {
     private val log = logger()
 
-    @Scheduled(
-        initialDelayString = "\${outbox.opprydding.initial-delay-ms:120000}",
-        fixedDelay = 5000,
-        timeUnit = TimeUnit.MILLISECONDS,
-    )
+    @Scheduled(cron = "\${outbox.opprydding.cron:0 0 22 * * *}", zone = "Europe/Oslo")
     fun kjørJobb() {
-        slettEnBatch(OffsetDateTime.now().minusMonths(1).toInstant())
+        slettAlleEldreEnn(OffsetDateTime.now().minusMonths(1).toInstant())
     }
 
-    fun slettEnBatch(
+    fun slettAlleEldreEnn(
         grense: Instant,
         batchStørrelse: Int = BATCH_STØRRELSE,
     ): Int {
         log.info("OutboxOppryddingJob: Starter sletting av sendte outbox-rader med sendt_timestamp før $grense")
-        val slettet = outboxDbRepository.slettSendteEldreEnn(grense, batchStørrelse)
-        log.info("OutboxOppryddingJob: Slettet $slettet sendte outbox-rader med sendt_timestamp før $grense")
-        return slettet
+        val start = System.currentTimeMillis()
+        var totalt = 0
+        try {
+            do {
+                val slettet = outboxDbRepository.slettSendteEldreEnn(grense, batchStørrelse)
+                totalt += slettet
+            } while (slettet == batchStørrelse)
+        } catch (e: Exception) {
+            log.error(
+                "OutboxOppryddingJob: Sletting feilet etter $totalt slettede rader " +
+                    "på ${System.currentTimeMillis() - start} ms, med sendt_timestamp før $grense",
+                e,
+            )
+            return totalt
+        }
+        log.info(
+            "OutboxOppryddingJob: Slettet $totalt sendte outbox-rader " +
+                "på ${System.currentTimeMillis() - start} ms, med sendt_timestamp før $grense",
+        )
+        return totalt
     }
 }
