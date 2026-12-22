@@ -32,4 +32,17 @@ class OutboxDbRepositoryFake :
             .filter { it.nesteForsokTimestamp?.isAfter(nå) != true }
             .minWithOrNull(eldsteFørst)
     }
+
+    override fun slettSendteEldreEnn(
+        grense: Instant,
+        antall: Int,
+    ): Int {
+        val rader =
+            findAll()
+                .filter { it.sendtTimestamp?.isBefore(grense) == true }
+                .sortedBy { it.sendtTimestamp }
+                .take(antall)
+        rader.forEach { delete(it) }
+        return rader.size
+    }
 }
