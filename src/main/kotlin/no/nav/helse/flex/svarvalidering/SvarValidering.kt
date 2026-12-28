@@ -250,7 +250,7 @@ fun String.erUUID(): Boolean =
 
 fun String.erHeltall(): Boolean =
     try {
-        this.toInt()
+        val _ = this.toInt()
         true
     } catch (e: Exception) {
         false
@@ -283,7 +283,7 @@ fun String.erDato(): Boolean =
 
 fun String.erDoubleMedMaxEnDesimal(): Boolean {
     return try {
-        this.toBigDecimal()
+        val _ = this.toBigDecimal()
         if (this.contains(".")) {
             return this.split(".")[1].length == 1
         } else {

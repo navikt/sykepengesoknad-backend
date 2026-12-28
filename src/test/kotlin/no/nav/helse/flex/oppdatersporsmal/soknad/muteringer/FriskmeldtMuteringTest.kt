@@ -39,7 +39,7 @@ class FriskmeldtMuteringTest {
         soknader().map { soknad ->
             dynamicTest("${soknad.soknadstype} ${soknad.arbeidssituasjon}") {
                 val gammelSoknad = soknad.copy(ghostInntekter = ghostInntekter)
-                gammelSoknad.sporsmal.single { it.tag == ANDRE_INNTEKTSKILDER_V2 }
+                val _ = gammelSoknad.sporsmal.single { it.tag == ANDRE_INNTEKTSKILDER_V2 }
 
                 val mutert = gammelSoknad.friskmeldtMuteringer()
 

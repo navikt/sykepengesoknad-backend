@@ -173,36 +173,38 @@ class FiskerLottOgHyreSoknadTest : FellesTestOppsett() {
         val fnr = "12345678915"
         val oppfolgingsdato = LocalDate.of(2020, 2, 1)
 
-        sendSykmelding(
-            sykmeldingKafkaMessage(
-                fnr = fnr,
-                sykmeldingId = "1",
-                arbeidssituasjon = Arbeidssituasjon.FISKER,
-                lottOgHyre = LottOgHyre.BEGGE,
-                sykmeldingsperioder =
-                    heltSykmeldt(
-                        fom = LocalDate.of(2020, 2, 1),
-                        tom = LocalDate.of(2020, 2, 15),
-                    ),
-            ),
-            oppfolgingsdato = oppfolgingsdato,
-        ).single()
+        val _ =
+            sendSykmelding(
+                sykmeldingKafkaMessage(
+                    fnr = fnr,
+                    sykmeldingId = "1",
+                    arbeidssituasjon = Arbeidssituasjon.FISKER,
+                    lottOgHyre = LottOgHyre.BEGGE,
+                    sykmeldingsperioder =
+                        heltSykmeldt(
+                            fom = LocalDate.of(2020, 2, 1),
+                            tom = LocalDate.of(2020, 2, 15),
+                        ),
+                ),
+                oppfolgingsdato = oppfolgingsdato,
+            ).single()
 
-        sendSykmelding(
-            sykmeldingKafkaMessage(
-                fnr = fnr,
-                sykmeldingId = "2",
-                arbeidssituasjon = Arbeidssituasjon.FISKER,
-                lottOgHyre = LottOgHyre.BEGGE,
-                sykmeldingsperioder =
-                    heltSykmeldt(
-                        fom = LocalDate.of(2020, 2, 16),
-                        tom = LocalDate.of(2020, 2, 29),
-                    ),
-            ),
-            oppfolgingsdato = oppfolgingsdato,
-            sykmeldingIderMedSammeVentetid = setOf("1"),
-        ).single()
+        val _ =
+            sendSykmelding(
+                sykmeldingKafkaMessage(
+                    fnr = fnr,
+                    sykmeldingId = "2",
+                    arbeidssituasjon = Arbeidssituasjon.FISKER,
+                    lottOgHyre = LottOgHyre.BEGGE,
+                    sykmeldingsperioder =
+                        heltSykmeldt(
+                            fom = LocalDate.of(2020, 2, 16),
+                            tom = LocalDate.of(2020, 2, 29),
+                        ),
+                ),
+                oppfolgingsdato = oppfolgingsdato,
+                sykmeldingIderMedSammeVentetid = setOf("1"),
+            ).single()
 
         val soknader = hentSoknaderMetadata(fnr).sortedBy { it.fom }
         val forsteSoknad = hentSoknad(soknadId = soknader.first().id, fnr = fnr)

@@ -130,21 +130,22 @@ class FiskerLottSoknadTest : FellesTestOppsett() {
     @Test
     @Order(5)
     fun `Søknad nummer to i samme sykeforlop får ikke førstegangsspørsmål for næringsdrivende`() {
-        sendSykmelding(
-            sykmeldingKafkaMessage(
-                fnr = fnr,
-                sykmeldingId = andreSykmeldingId,
-                arbeidssituasjon = Arbeidssituasjon.FISKER,
-                lottOgHyre = LottOgHyre.LOTT,
-                sykmeldingsperioder =
-                    heltSykmeldt(
-                        fom = LocalDate.of(2020, 2, 16),
-                        tom = LocalDate.of(2020, 2, 29),
-                    ),
-            ),
-            oppfolgingsdato = LocalDate.of(2020, 2, 1),
-            sykmeldingIderMedSammeVentetid = setOf(forsteSykmeldingId),
-        ).single()
+        val _ =
+            sendSykmelding(
+                sykmeldingKafkaMessage(
+                    fnr = fnr,
+                    sykmeldingId = andreSykmeldingId,
+                    arbeidssituasjon = Arbeidssituasjon.FISKER,
+                    lottOgHyre = LottOgHyre.LOTT,
+                    sykmeldingsperioder =
+                        heltSykmeldt(
+                            fom = LocalDate.of(2020, 2, 16),
+                            tom = LocalDate.of(2020, 2, 29),
+                        ),
+                ),
+                oppfolgingsdato = LocalDate.of(2020, 2, 1),
+                sykmeldingIderMedSammeVentetid = setOf(forsteSykmeldingId),
+            ).single()
 
         val andreSoknad = hentSoknaderMetadata(fnr).single { it.status == RSSoknadstatus.NY }
         val soknad = hentSoknad(soknadId = andreSoknad.id, fnr = fnr)
