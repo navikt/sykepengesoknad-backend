@@ -34,13 +34,13 @@ internal fun Arbeidsforhold.erMestSannsynligEllerKanskjeVidereføringAv(forrige:
 
 internal fun Arbeidsforhold.erMestSannsynligVidereføringAv(forrige: Arbeidsforhold): Boolean {
     if (this.opplysningspliktig.sammenliknbar() != forrige.opplysningspliktig.sammenliknbar()) return false
-    if ((forrige to this).erGanskeRettEtterHverandre() &&
-        forrige.ansettelsesperiode.sluttaarsak != null &&
-        (
-            listOf(
-                "endringIOrganisasjonsstrukturEllerByttetJobbInternt",
-                "kontraktEngasjementEllerVikariatErUtloept",
-            ).contains(forrige.ansettelsesperiode.sluttaarsak.kode)
+    if ((
+            (forrige to this).erGanskeRettEtterHverandre() &&
+                forrige.ansettelsesperiode.sluttaarsak != null &&
+                listOf(
+                    "endringIOrganisasjonsstrukturEllerByttetJobbInternt",
+                    "kontraktEngasjementEllerVikariatErUtloept",
+                ).contains(forrige.ansettelsesperiode.sluttaarsak.kode)
         ) ||
         (
             (this.arbeidssted.sammenliknbar() == forrige.arbeidssted.sammenliknbar()) &&
