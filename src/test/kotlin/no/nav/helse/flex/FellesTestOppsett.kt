@@ -36,6 +36,7 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.boot.webmvc.test.autoconfigure.MockMvcPrint
 import org.springframework.kafka.config.KafkaListenerEndpointRegistry
+import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean
 import org.springframework.test.web.client.MockRestServiceServer
@@ -49,7 +50,8 @@ import kotlin.math.abs
 @EnableMockOAuth2Server
 @AutoConfigureMetrics
 @AutoConfigureTracing
-@SpringBootTest(classes = [Application::class])
+@SpringBootTest
+@ContextConfiguration(classes = [Application::class]) // Workaround for https://github.com/spring-projects/spring-boot/issues/52905
 @AutoConfigureMockMvc(print = MockMvcPrint.NONE, printOnlyOnFailure = false)
 abstract class FellesTestOppsett : TestOppsettInterfaces {
     companion object {

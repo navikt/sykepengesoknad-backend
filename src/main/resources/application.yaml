@@ -131,6 +131,8 @@ management:
   health.redis.enabled: false
 
 server:
+  tomcat:
+    max-locale-count: -1
   shutdown: graceful
 
 spring:
